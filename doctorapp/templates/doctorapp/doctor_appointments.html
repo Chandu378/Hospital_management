@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Appointments | MediCare</title>
+    <link rel="stylesheet" href="{% static 'css/admin_forms.css' %}">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">Medi<span>Care</span></div>
+        <div class="nav-title">Doctor Menu</div>
+        <a class="nav-link" href="{% url 'doctor_dashboard' %}">Dashboard</a>
+        <a class="nav-link active" href="{% url 'doctor_appointments' %}">Appointments</a>
+        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <p class="subtitle">Doctor / Appointments</p>
+                <h1>My Appointments</h1>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Appointments</h2>
+            </div>
+            <div class="card-body">
+                <form method="get" class="search-bar appointment-filters">
+                    <div class="form-group">
+                        <label for="appointment-date">Date</label>
+                        <input id="appointment-date" type="date" name="date" value="{{ selected_date }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="appointment-status">Status</label>
+                        <select id="appointment-status" name="status">
+                            <option value="">All statuses</option>
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="button button-primary" type="submit">Apply Filters</button>
+                        <a class="button button-secondary" href="{% url 'doctor_appointments' %}">Clear</a>
+                    </div>
+                </form>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                            <th>Prescription</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for appointment in appointments %}
+                        <tr>
+                            <td><strong>{{ appointment.patient.name }}</strong></td>
+                            <td>{{ appointment.appoint_date|date:"d M Y" }}</td>
+                            <td>{{ appointment.appoint_time|time:"h:i A" }}</td>
+                            <td>{{ appointment.reason }}</td>
+                            <td><span class="status {{ appointment.status }}">{{ appointment.get_status_display }}</span></td>
+                            <td>
+                                <form method="post" action="{% url 'update_appointment_status' appointment.id %}" style="display:flex;gap:6px;">
+                                    {% csrf_token %}
+                                    <select name="status" style="min-width:120px;padding:8px;">
+                                        {% for value,label in appointment.STATUS_CHOICES %}
+                                            <option value="{{ value }}" {% if appointment.status == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button class="button button-primary" type="submit">Update</button>
+                                </form>
+                            </td>
+                            <td>
+                                <a class="button button-secondary" href="{% url 'add_prescription' appointment.id %}">
+                                    {% if appointment.prescription %}Edit Prescription{% else %}+ Add Prescription{% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" style="text-align:center;padding:30px;color:#718096;">No appointments found.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

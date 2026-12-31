@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | HealthCare</title>
+    <link rel="stylesheet" href="{% static 'css/patient_portal.css' %}">
+</head>
+<body>
+<div class="dashboard">
+    <aside class="sidebar">
+        <h2>HealthCare</h2>
+        <nav>
+            <a href="{% url 'patient_dashboard' %}">Dashboard</a>
+            <a href="{% url 'patient_profile' %}" class="active">My Profile</a>
+            <a href="{% url 'patient_book_appointment' %}">Book Appointment</a>
+            <a href="{% url 'patient_appointments' %}">My Appointments</a>
+            <a href="{% url 'patient_prescriptions' %}">Prescriptions</a>
+        </nav>
+        <div class="logout"><a href="{% url 'logout' %}">Logout</a></div>
+    </aside>
+    <main class="main-content">
+        <header>
+            <div><h2>My Profile</h2><p>Your registered patient information.</p></div>
+            <a class="primary-link" href="{% url 'patient_book_appointment' %}">Book Appointment</a>
+        </header>
+        <section class="portal-panel">
+            <div class="profile-grid">
+                <div class="profile-field"><span>Full Name</span><strong>{{ patient.name }}</strong></div>
+                <div class="profile-field"><span>Username</span><strong>{{ patient.user.username }}</strong></div>
+                <div class="profile-field"><span>Email</span><strong>{{ patient.user.email }}</strong></div>
+                <div class="profile-field"><span>Date of Birth</span><strong>{{ patient.dob|date:"d M Y" }}</strong></div>
+                <div class="profile-field"><span>Gender</span><strong>{{ patient.get_gender_display }}</strong></div>
+                <div class="profile-field"><span>Blood Group</span><strong>{{ patient.bg }}</strong></div>
+                <div class="profile-field"><span>Contact</span><strong>{{ patient.contact }}</strong></div>
+                <div class="profile-field"><span>Address</span><strong>{{ patient.address }}</strong></div>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

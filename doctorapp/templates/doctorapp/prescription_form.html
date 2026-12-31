@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if prescription %}Edit{% else %}Add{% endif %} Prescription | MediCare</title>
+    <link rel="stylesheet" href="{% static 'css/admin_forms.css' %}">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">Medi<span>Care</span></div>
+        <div class="nav-title">Doctor Menu</div>
+        <a class="nav-link" href="{% url 'doctor_dashboard' %}">Dashboard</a>
+        <a class="nav-link active" href="{% url 'doctor_appointments' %}">Appointments</a>
+        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+    </aside>
+
+    <main class="main prescription-page">
+        <div class="topbar">
+            <div>
+                <p class="subtitle">Doctor / Appointments / Prescription</p>
+                <h1>{% if prescription %}Edit Prescription{% else %}New Prescription{% endif %}</h1>
+                <p class="subtitle">Record the diagnosis, medication, and care instructions for this visit.</p>
+            </div>
+            <a class="button button-secondary" href="{% url 'doctor_appointments' %}">Back to Appointments</a>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <section class="card prescription-form-card">
+            <div class="card-header">
+                <h2>Visit information</h2>
+                <p class="subtitle">Confirm the patient and appointment before saving.</p>
+            </div>
+            <div class="card-body">
+                <div class="patient-summary">
+                    <div><span>Patient</span><strong>{{ appointment.patient.name }}</strong></div>
+                    <div><span>Appointment date</span><strong>{{ appointment.appoint_date|date:"d M Y" }}</strong></div>
+                    <div><span>Appointment time</span><strong>{{ appointment.appoint_time|time:"h:i A" }}</strong></div>
+                    <div class="summary-reason"><span>Visit reason</span><strong>{{ appointment.reason }}</strong></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card prescription-form-card prescription-entry">
+            <div class="card-header">
+                <h2>Prescription details</h2>
+                <p class="subtitle">Fields marked required must be completed.</p>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label for="diagnosis">Diagnosis <span class="required">*</span></label>
+                            <textarea id="diagnosis" name="diagnosis" rows="4" placeholder="Enter diagnosis or clinical assessment" required>{{ prescription.diagnosis }}</textarea>
+                            <small>Describe the patient’s diagnosis for this visit.</small>
+                        </div>
+                        <div class="form-group full">
+                            <label for="medicines">Medicines <span class="required">*</span></label>
+                            <textarea id="medicines" name="medicines" rows="5" placeholder="Medicine, dosage, and frequency" required>{{ prescription.medicines }}</textarea>
+                            <small>Include dosage and frequency for each medicine.</small>
+                        </div>
+                        <div class="form-group full">
+                            <label for="instructions">Care instructions <span class="optional">(optional)</span></label>
+                            <textarea id="instructions" name="instructions" rows="4" placeholder="Follow-up advice, precautions, or additional instructions">{{ prescription.instructions }}</textarea>
+                        </div>
+                    </div>
+                    <div class="form-footer">
+                        <a class="button button-secondary" href="{% url 'doctor_appointments' %}">Cancel</a>
+                        <button class="button button-primary" type="submit">{% if prescription %}Save Changes{% else %}Save Prescription{% endif %}</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

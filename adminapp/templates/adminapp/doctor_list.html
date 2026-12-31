@@ -1,0 +1,96 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Doctor Management | MediCare</title>
+    <link rel="stylesheet" href="{% static 'css/admin_forms.css' %}">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">Medi<span>Care</span></div>
+        <div class="nav-title">Main Menu</div>
+        <a class="nav-link" href="{% url 'admin_dashboard' %}">Dashboard</a>
+        <a class="nav-link active" href="{% url 'doctor_list' %}">Manage Doctors</a>
+        <a class="nav-link" href="{% url 'doctor_add' %}">Add Doctor</a>
+        <a class="nav-link" href="{% url 'patient_list' %}">Manage Patients</a>
+        <a class="nav-link" href="{% url 'receptionist_list' %}">Manage Receptionists</a>
+        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <p class="subtitle">Admin / Doctors</p>
+                <h1>Doctor Management</h1>
+            </div>
+            <a class="button button-primary" href="{% url 'doctor_add' %}">+ Add Doctor</a>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="card-header">
+                <h2>All Doctors</h2>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Specialization</th>
+                            <th>Department</th>
+                            <th>Medical Reg. No.</th>
+                            <th>Phone</th>
+                            <th>Experience</th>
+                            <th>Account Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for doctor in doctors %}
+                        <tr>
+                            <td><strong>{{ doctor.name }}</strong></td>
+                            <td>{{ doctor.email }}</td>
+                            <td>{{ doctor.specialization }}</td>
+                            <td>{{ doctor.department.name }}</td>
+                            <td>{{ doctor.medical_registration_number|default:"-" }}</td>
+                            <td>{{ doctor.phone }}</td>
+                            <td>{{ doctor.experience }} years</td>
+                            <td>
+                                <span class="status {% if doctor.user.is_active %}status-active{% else %}status-inactive{% endif %}">
+                                    {% if doctor.user.is_active %}Active{% else %}Pending / Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <a class="button button-secondary" href="{% url 'doctor_edit' doctor.id %}">Edit</a>
+                                <a class="button button-danger" href="{% url 'doctor_delete' doctor.id %}">Delete</a>
+                                <form method="post" action="{% url 'doctor_toggle' doctor.id %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button class="button {% if doctor.user.is_active %}button-secondary{% else %}button-primary{% endif %}" type="submit">
+                                        {% if doctor.user.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="9" style="text-align:center;padding:30px;color:#718096;">No doctors found.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,140 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create an Account | MediCare</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        body { padding: 28px 16px; }
+        .registration-container { width: 100%; max-width: 760px; padding: 32px; }
+        .registration-heading { margin: 0 0 8px; color: #234567; text-align: left; }
+        .registration-intro { margin: 0 0 24px; color: #6b7787; text-align: center; }
+        .registration-form { display: block; }
+        .registration-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
+        .registration-form .form-group { gap: 7px; }
+        .registration-form label { color: #394b60; font-size: 13px; font-weight: 600; }
+        .registration-form input, .registration-form select, .registration-form textarea { width: 100%; min-width: 0; padding: 12px; font: inherit; }
+        .registration-form textarea { min-height: 92px; resize: vertical; }
+        .registration-form .form-group.full { grid-column: 1 / -1; }
+        .registration-form fieldset { margin: 22px 0 0; padding: 18px; border: 1px solid #e1e7ef; border-radius: 9px; }
+        .registration-form legend { padding: 0 8px; color: #234567; font-size: 14px; font-weight: 700; }
+        .registration-form [hidden] { display: none !important; }
+        .registration-form button { width: 100%; margin-top: 22px; border-radius: 6px; font-size: 14px; }
+        .role-hint { margin: 12px 0 0; padding: 11px 13px; border-radius: 7px; background: #edf5ff; color: #365577; font-size: 13px; }
+        .registration-error { margin: 0 0 18px; padding: 12px 14px; border-radius: 7px; background: #fff0ef; color: #a73932; font-size: 13px; }
+        .registration-footer { margin: 20px 0 0; text-align: center; }
+        @media (max-width: 600px) {
+            .registration-container { padding: 24px 18px; }
+            .registration-grid { grid-template-columns: 1fr; }
+            .registration-form .form-group.full { grid-column: auto; }
+        }
+    </style>
+</head>
+<body>
+<main class="container registration-container">
+    <h2 class="registration-heading">Create your account</h2>
+    <p class="registration-intro">Enter your account details, then choose your role to continue.</p>
+
+    {% if error %}<p class="registration-error" role="alert">{{ error }}</p>{% endif %}
+    {% if messages %}
+        {% for message in messages %}<p class="registration-error">{{ message }}</p>{% endfor %}
+    {% endif %}
+
+    <form class="registration-form" method="post" id="registration-form">
+        {% csrf_token %}
+        <div class="registration-grid">
+            <div class="form-group">
+                <label for="name">Full name</label>
+                <input id="name" type="text" name="name" value="{{ form_data.name|default:'' }}" placeholder="Enter your full name" autocomplete="name" required>
+            </div>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input id="username" type="text" name="username" value="{{ form_data.username|default:'' }}" placeholder="Choose a username" autocomplete="username" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email address</label>
+                <input id="email" type="email" name="email" value="{{ form_data.email|default:'' }}" placeholder="you@example.com" autocomplete="email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+            </div>
+            <div class="form-group">
+                <label for="confirm-password">Confirm password</label>
+                <input id="confirm-password" type="password" name="confirm_password" placeholder="Enter password again" autocomplete="new-password" minlength="8" required>
+            </div>
+            <div class="form-group">
+                <label for="role">Register as</label>
+                <select id="role" name="role" required>
+                    <option value="">Choose account type</option>
+                    <option value="PATIENT" {% if form_data.role == 'PATIENT' %}selected{% endif %}>Patient</option>
+                    <option value="DOCTOR" {% if form_data.role == 'DOCTOR' %}selected{% endif %}>Doctor</option>
+                    <option value="RECEPTIONIST" {% if form_data.role == 'RECEPTIONIST' %}selected{% endif %}>Receptionist</option>
+                </select>
+            </div>
+        </div>
+
+        <fieldset data-role-fields="PATIENT" {% if form_data.role != 'PATIENT' %}hidden{% endif %}>
+            <legend>Patient details</legend>
+            <div class="registration-grid">
+                <div class="form-group"><label for="patient-dob">Date of birth</label><input id="patient-dob" type="date" name="dob" value="{{ form_data.dob|default:'' }}"></div>
+                <div class="form-group"><label for="patient-gender">Gender</label><select id="patient-gender" name="patient_gender"><option value="">Select gender</option><option value="MALE" {% if form_data.patient_gender == 'MALE' %}selected{% endif %}>Male</option><option value="FEMALE" {% if form_data.patient_gender == 'FEMALE' %}selected{% endif %}>Female</option><option value="OTHER" {% if form_data.patient_gender == 'OTHER' %}selected{% endif %}>Other</option></select></div>
+                <div class="form-group"><label for="blood-group">Blood group</label><select id="blood-group" name="blood_group"><option value="">Select blood group</option><option value="A+" {% if form_data.blood_group == 'A+' %}selected{% endif %}>A+</option><option value="A-" {% if form_data.blood_group == 'A-' %}selected{% endif %}>A-</option><option value="B+" {% if form_data.blood_group == 'B+' %}selected{% endif %}>B+</option><option value="B-" {% if form_data.blood_group == 'B-' %}selected{% endif %}>B-</option><option value="O+" {% if form_data.blood_group == 'O+' %}selected{% endif %}>O+</option><option value="O-" {% if form_data.blood_group == 'O-' %}selected{% endif %}>O-</option><option value="AB+" {% if form_data.blood_group == 'AB+' %}selected{% endif %}>AB+</option><option value="AB-" {% if form_data.blood_group == 'AB-' %}selected{% endif %}>AB-</option></select></div>
+                <div class="form-group"><label for="patient-contact">Contact number</label><input id="patient-contact" type="tel" name="contact" value="{{ form_data.contact|default:'' }}" autocomplete="tel"></div>
+                <div class="form-group full"><label for="patient-address">Address</label><textarea id="patient-address" name="address" placeholder="Enter your address">{{ form_data.address|default:'' }}</textarea></div>
+            </div>
+        </fieldset>
+
+        <fieldset data-role-fields="DOCTOR" {% if form_data.role != 'DOCTOR' %}hidden{% endif %}>
+            <legend>Doctor details</legend>
+            <div class="registration-grid">
+                <div class="form-group"><label for="doctor-phone">Contact number</label><input id="doctor-phone" type="tel" name="doctor_phone" value="{{ form_data.doctor_phone|default:'' }}" autocomplete="tel"></div>
+                <div class="form-group"><label for="medical-registration-number">Medical registration number</label><input id="medical-registration-number" name="medical_registration_number" value="{{ form_data.medical_registration_number|default:'' }}" placeholder="Enter your registration number"></div>
+                <div class="form-group"><label for="specialization">Specialization</label><input id="specialization" name="specialization" value="{{ form_data.specialization|default:'' }}" placeholder="e.g. Cardiology"></div>
+                <div class="form-group"><label for="qualification">Qualification</label><input id="qualification" name="qualification" value="{{ form_data.qualification|default:'' }}" placeholder="e.g. MBBS, MD"></div>
+                <div class="form-group"><label for="experience">Experience (years)</label><input id="experience" type="number" min="0" name="experience" value="{{ form_data.experience|default:'' }}"></div>
+                <div class="form-group"><label for="doctor-gender">Gender</label><select id="doctor-gender" name="doctor_gender"><option value="">Select gender</option><option value="MALE" {% if form_data.doctor_gender == 'MALE' %}selected{% endif %}>Male</option><option value="FEMALE" {% if form_data.doctor_gender == 'FEMALE' %}selected{% endif %}>Female</option><option value="OTHER" {% if form_data.doctor_gender == 'OTHER' %}selected{% endif %}>Other</option></select></div>
+                <div class="form-group"><label for="joining-date">Joining date</label><input id="joining-date" type="date" name="joining_date" value="{{ form_data.joining_date|default:'' }}"></div>
+                <div class="form-group full"><label for="department">Department</label><select id="department" name="department"><option value="">Select department</option>{% for department in departments %}<option value="{{ department.id }}" {% if form_data.department == department.id|stringformat:"s" %}selected{% endif %}>{{ department.name }}</option>{% endfor %}</select></div>
+            </div>
+        </fieldset>
+
+        <fieldset data-role-fields="RECEPTIONIST" {% if form_data.role != 'RECEPTIONIST' %}hidden{% endif %}>
+            <legend>Receptionist details</legend>
+            <div class="registration-grid">
+                <div class="form-group"><label for="receptionist-phone">Contact number</label><input id="receptionist-phone" type="tel" name="receptionist_phone" value="{{ form_data.receptionist_phone|default:'' }}" autocomplete="tel"></div>
+                <div class="form-group"><label for="shift">Shift</label><select id="shift" name="shift"><option value="">Select shift</option><option value="DAY" {% if form_data.shift == 'DAY' %}selected{% endif %}>Day</option><option value="EVENING" {% if form_data.shift == 'EVENING' %}selected{% endif %}>Evening</option><option value="NIGHT" {% if form_data.shift == 'NIGHT' %}selected{% endif %}>Night</option></select></div>
+                <div class="form-group full"><label for="receptionist-address">Address</label><textarea id="receptionist-address" name="receptionist_address" placeholder="Enter your address">{{ form_data.receptionist_address|default:'' }}</textarea></div>
+            </div>
+        </fieldset>
+
+        <p class="role-hint" id="staff-approval" hidden>Doctor and receptionist accounts remain pending until an administrator verifies the registration details and activates the account.</p>
+        <button type="submit">Create account</button>
+    </form>
+
+    <p class="registration-footer">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+</main>
+<script>
+    const roleSelect = document.getElementById('role');
+    const roleSections = document.querySelectorAll('[data-role-fields]');
+    const staffApproval = document.getElementById('staff-approval');
+
+    function updateRegistrationFields() {
+        const selectedRole = roleSelect.value;
+        roleSections.forEach((section) => {
+            const isVisible = section.dataset.roleFields === selectedRole;
+            section.hidden = !isVisible;
+            section.querySelectorAll('input, select, textarea').forEach((field) => {
+                field.required = isVisible;
+            });
+        });
+        staffApproval.hidden = !['DOCTOR', 'RECEPTIONIST'].includes(selectedRole);
+    }
+
+    roleSelect.addEventListener('change', updateRegistrationFields);
+    updateRegistrationFields();
+</script>
+</body>
+</html>

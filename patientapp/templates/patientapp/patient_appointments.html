@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments | HealthCare</title>
+    <link rel="stylesheet" href="{% static 'css/patient_portal.css' %}">
+</head>
+<body>
+<div class="dashboard">
+    <aside class="sidebar">
+        <h2>HealthCare</h2>
+        <nav>
+            <a href="{% url 'patient_dashboard' %}">Dashboard</a>
+            <a href="{% url 'patient_profile' %}">My Profile</a>
+            <a href="{% url 'patient_book_appointment' %}">Book Appointment</a>
+            <a href="{% url 'patient_appointments' %}" class="active">My Appointments</a>
+            <a href="{% url 'patient_prescriptions' %}">Prescriptions</a>
+        </nav>
+        <div class="logout"><a href="{% url 'logout' %}">Logout</a></div>
+    </aside>
+    <main class="main-content">
+        <header>
+            <div><h2>My Appointments</h2><p>Review your appointment history and status.</p></div>
+            <a class="primary-link" href="{% url 'patient_book_appointment' %}">+ Book Appointment</a>
+        </header>
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        <section class="portal-panel">
+            <div class="table-scroll">
+                <table class="portal-table">
+                    <thead><tr><th>Doctor</th><th>Department</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for appointment in appointments %}
+                        <tr>
+                            <td>Dr. {{ appointment.doctor.name }}</td>
+                            <td>{{ appointment.doctor.department.name }}</td>
+                            <td>{{ appointment.appoint_date|date:"d M Y" }}</td>
+                            <td>{{ appointment.appoint_time|time:"h:i A" }}</td>
+                            <td>{{ appointment.reason }}</td>
+                            <td><span class="appointment-status {{ appointment.status }}">{{ appointment.get_status_display }}</span></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td class="empty-state" colspan="6">You don't have any appointments yet. <a href="{% url 'patient_book_appointment' %}">Book your first appointment</a>.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

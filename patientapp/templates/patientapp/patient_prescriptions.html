@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Prescriptions | HealthCare</title>
+    <link rel="stylesheet" href="{% static 'css/patient_portal.css' %}">
+</head>
+<body>
+<div class="dashboard">
+    <aside class="sidebar">
+        <h2>HealthCare</h2>
+        <nav>
+            <a href="{% url 'patient_dashboard' %}">Dashboard</a>
+            <a href="{% url 'patient_profile' %}">My Profile</a>
+            <a href="{% url 'patient_book_appointment' %}">Book Appointment</a>
+            <a href="{% url 'patient_appointments' %}">My Appointments</a>
+            <a href="{% url 'patient_prescriptions' %}" class="active">Prescriptions</a>
+        </nav>
+        <div class="logout"><a href="{% url 'logout' %}">Logout</a></div>
+    </aside>
+    <main class="main-content">
+        <header>
+            <div><h2>My Prescriptions</h2><p>Prescriptions shared by your doctors.</p></div>
+        </header>
+        {% for prescription in prescriptions %}
+            <section class="portal-panel prescription-card">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Dr. {{ prescription.appointment.doctor.name }}</h2>
+                        <p>Appointment: {{ prescription.appointment.appoint_date|date:"d M Y" }}</p>
+                    </div>
+                    <span class="appointment-status COMPLETED">Prescription</span>
+                </div>
+                <div class="profile-grid">
+                    <div class="profile-field"><span>Diagnosis</span><strong>{{ prescription.diagnosis|linebreaksbr }}</strong></div>
+                    <div class="profile-field"><span>Medicines</span><strong>{{ prescription.medicines|linebreaksbr }}</strong></div>
+                    <div class="profile-field"><span>Instructions</span><strong>{{ prescription.instructions|default:"No additional instructions"|linebreaksbr }}</strong></div>
+                </div>
+            </section>
+        {% empty %}
+            <section class="portal-panel">
+                <p class="empty-state">No prescriptions are available yet.</p>
+            </section>
+        {% endfor %}
+    </main>
+</div>
+</body>
+</html>
